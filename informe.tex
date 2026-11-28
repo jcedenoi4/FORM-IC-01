@@ -1,0 +1,50 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage[margin=2cm]{geometry}
+\usepackage{graphicx}
+\usepackage[backend=biber,style=ieee]{biblatex}
+\usepackage[hidelinks]{hyperref}
+\addbibresource{referencias.bib}
+
+\begin{document}
+
+\begin{center}
+  {\Large\bfseries Arquitectura orientada a eventos de Shopify Inbox\par}
+  \smallskip
+  FORM-IC-01 \textbar{} Cedeño Intriago Jilmar Jesus
+\end{center}
+
+\section*{1. Caso y escala}
+% Describir Shopify Inbox y documentar la escala con \cite{shopify-inbox}.
+
+\section*{2. Elección arquitectónica y situación previa}
+% Explicar el flujo de eventos y la necesidad que motivó su adopción.
+
+\section*{3. Beneficios medibles}
+% Indicar los resultados de la prueba A/B y sus unidades.
+
+\IfFileExists{capturas/shopify-prueba-ab.png}{%
+  \begin{center}
+    \includegraphics[width=0.78\linewidth]{capturas/shopify-prueba-ab.png}\par
+    {\small Evidencia anotada de la prueba A/B de Shopify Inbox \cite{shopify-inbox}.}
+  \end{center}
+}{}
+
+\section*{4. Desafíos y resolución}
+% Describir cómo se gestionaron los eventos que llegaron fuera de orden.
+
+\section*{5. Aplicación al PFC}
+% Plantear una aplicación para los servicios Solicitudes y Evaluación.
+
+\paragraph{Ejemplo conocido}
+% Relacionar un sistema conocido de primera mano con el estilo analizado.
+
+\paragraph{Declaración de uso de IA}
+% Describir en primera persona el uso real de la herramienta y la verificación propia.
+
+\clearpage
+\printbibliography[title={Referencias}]
+
+\end{document}
