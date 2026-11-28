@@ -1,48 +1,57 @@
+% !BIB program = biber
 \documentclass[11pt,a4paper]{article}
 \usepackage[T1]{fontenc}
+\usepackage{lmodern}
 \usepackage[utf8]{inputenc}
 \usepackage[spanish,es-nodecimaldot]{babel}
-\usepackage[margin=2cm]{geometry}
+\usepackage[margin=2.1cm]{geometry}
+\usepackage{microtype}
 \usepackage{graphicx}
+\usepackage{csquotes}
 \usepackage[backend=biber,style=ieee]{biblatex}
 \usepackage[hidelinks]{hyperref}
 \addbibresource{referencias.bib}
+\urlstyle{same}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\newcommand{\apartado}[1]{\textbf{#1.}\enspace}
+\renewcommand*{\bibfont}{\normalfont\normalsize}
+\defbibheading{bibliography}[\refname]{\textbf{#1}\par}
+\DefineBibliographyStrings{spanish}{number={núm\adddot}}
 
 \begin{document}
 
-\begin{center}
-  {\Large\bfseries Arquitectura orientada a eventos de Shopify Inbox\par}
-  \smallskip
-  FORM-IC-01 \textbar{} Cedeño Intriago Jilmar Jesus
-\end{center}
+{\centering
+Aplicaciones Distribuidas\par
+\textbf{Arquitectura orientada a eventos en Shopify Inbox}\par
+Cedeño Intriago Jilmar Jesus\par
+Universidad Técnica Estatal de Quevedo\par}
+\medskip
 
-\section*{1. Caso y escala}
-% Describir Shopify Inbox y documentar la escala con \cite{shopify-inbox}.
+\apartado{1. Caso y escala}
+Shopify Inbox reúne los mensajes que reciben los comercios en distintos canales. En 2020 registró más de cuatro millones de conversaciones. Incluso fuera de horas pico, el flujo de carrito y compra leía decenas de miles de eventos por segundo. El caso se centra en cómo Shopify llevó esa información al chat del comerciante~\cite{shopify-inbox}.
 
-\section*{2. Elección arquitectónica y situación previa}
-% Explicar el flujo de eventos y la necesidad que motivó su adopción.
+\apartado{2. Estilo y situación previa}
+El chat original carecía de las señales de carrito y compra que se incorporaron en el experimento. Shopify adoptó una arquitectura orientada a eventos para combinar esas señales con las conversaciones activas. Debezium lee el registro de cambios de MySQL y genera eventos mediante captura de datos modificados (CDC). Kafka transporta eventos de CDC y Monorail. Apache Beam, ejecutado en Google Cloud Dataflow, filtra y agrupa los datos para que Inbox muestre el contexto relevante~\cite{shopify-inbox}. En Kafka, los productores publican en temas y los consumidores que se suscriben procesan los datos de forma asíncrona~\cite{raptis-kafka}.
 
-\section*{3. Beneficios medibles}
-% Indicar los resultados de la prueba A/B y sus unidades.
+\apartado{3. Beneficios medibles}
+En una prueba A/B, mostrar las señales elevó en \textbf{2 puntos porcentuales} la proporción de conversaciones respondidas y en \textbf{0,7 puntos porcentuales} la proporción de conversaciones atribuidas a una venta. El tiempo hasta la primera respuesta no cambió de forma significativa~\cite{shopify-inbox}.
 
-\IfFileExists{capturas/shopify-prueba-ab.png}{%
-  \begin{center}
-    \includegraphics[width=0.78\linewidth]{capturas/shopify-prueba-ab.png}\par
-    {\small Evidencia anotada de la prueba A/B de Shopify Inbox \cite{shopify-inbox}.}
-  \end{center}
-}{}
+{\centering
+\includegraphics[width=\linewidth,height=4.4cm,keepaspectratio]{capturas/shopify-prueba-ab.jpg}\par
+\textbf{Figura 1.} Resultados de la prueba A/B de Shopify Inbox~\cite{shopify-inbox}.\par}
 
-\section*{4. Desafíos y resolución}
-% Describir cómo se gestionaron los eventos que llegaron fuera de orden.
+\apartado{4. Desafío y resolución}
+Un cambio antiguo del carrito podía llegar después de uno reciente. Beam conservó el estado por comprador y comparó las marcas de tiempo de los eventos entrantes con las del estado guardado para evitar mostrar información obsoleta~\cite{shopify-inbox}. En el procesamiento de flujos, la marca de tiempo de cada evento indica cuándo se generó y permite ordenar datos que llegan fuera de orden~\cite{fragkoulis-streaming}.
 
-\section*{5. Aplicación al PFC}
-% Plantear una aplicación para los servicios Solicitudes y Evaluación.
+\apartado{5. Aplicación al PFC}
+En el sistema de gestión documental de pre-sustentaciones, propongo guardar el cambio de estado y el evento SolicitudEstadoCambiado en la misma transacción (HU-11). Un proceso publicaría los eventos pendientes y un consumidor enviaría el correo sin adjuntar documentos ni incluir calificaciones. Probaría la recuperación de los avisos después de una caída del consumidor y el control de duplicados por identificador de evento. Evaluación y actas conservaría la consulta gRPC para verificar datos vigentes~\cite{pfc-requisitos,pfc-repo}.
 
-\paragraph{Ejemplo conocido}
-% Relacionar un sistema conocido de primera mano con el estilo analizado.
+\apartado{Ejemplo conocido}
+Al reproducir una canción en Spotify se genera un evento. Spotify Engineering documenta su publicación mediante Google Cloud Pub/Sub para que otros procesos puedan consumirlo de forma asíncrona~\cite{spotify-listening}.
 
-\paragraph{Declaración de uso de IA}
-% Describir en primera persona el uso real de la herramienta y la verificación propia.
+\apartado{Declaración de uso de IA}
+Usé ChatGPT durante la preparación del informe, incluida la corrección ortográfica y la revisión de las fuentes. La verificación final de las citas y del contenido queda bajo mi responsabilidad.
 
 \clearpage
 \printbibliography[title={Referencias}]
